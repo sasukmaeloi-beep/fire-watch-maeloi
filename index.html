@@ -111,7 +111,6 @@
             color: #1e293b;
             transition: all 0.2s;
         }
-        /* ปรับสีข้อความตัวอย่าง (Placeholder) ให้จางลง */
         .form-control::placeholder {
             color: #b0bec5 !important;
             opacity: 0.85 !important;
@@ -141,23 +140,47 @@
             transform: translateY(-1px);
         }
         
+        /* กล่องสรุปสถิติแบบกะทัดรัด กดเพื่อกรองได้ */
         .stat-card { 
-            border-radius: 14px; 
-            padding: 14px 16px; 
-            border: none;
+            border-radius: 12px; 
+            padding: 10px 12px; 
+            border: 2.5px solid transparent;
             position: relative;
             overflow: hidden;
-            transition: transform 0.2s;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            user-select: none;
         }
-        .stat-card:hover { transform: translateY(-2px); }
-        .stat-card h6 { font-size: 13px; margin-bottom: 4px; opacity: 0.9; font-weight: 500; }
-        .stat-card h3 { font-size: 24px; font-weight: 700; margin-bottom: 0; }
+        .stat-card:hover { 
+            transform: translateY(-2px); 
+            filter: brightness(1.04);
+        }
+        .stat-card.active-filter {
+            border-color: #1a1a1a !important;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28) !important;
+            transform: translateY(-2px);
+        }
+        .stat-card h6 { 
+            font-size: 12px; 
+            margin-bottom: 2px; 
+            opacity: 0.95; 
+            font-weight: 600; 
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .stat-card h4 { 
+            font-size: 20px; 
+            font-weight: 700; 
+            margin-bottom: 0; 
+            line-height: 1.2;
+        }
         .stat-card .stat-icon {
             position: absolute;
-            right: 12px;
-            bottom: 8px;
-            font-size: 2.2rem;
-            opacity: 0.18;
+            right: 8px;
+            bottom: 4px;
+            font-size: 1.65rem;
+            opacity: 0.2;
         }
 
         /* Responsive Table สำหรับหน้าจอมือถือ */
@@ -278,7 +301,7 @@
                 margin-bottom: 12px; 
                 font-family: 'TH SarabunPSK', 'Sarabun', sans-serif !important;
                 font-size: 16pt; 
-                line-height: 1.4;
+                line-height: 1.35;
                 padding-left: 5px;
                 color: #000 !important;
             }
@@ -591,46 +614,62 @@
         <div id="sectionStats" class="content-section" style="display: none;">
             
             <div class="print-header">
-                <h4>รายงานสรุปผลการปฏิบัติงานเฝ้าระวังและดับไฟป่า</h4>
+                <h4>รายงานสรุปผลการปฏิบัติภารกิจเฝ้าระวังไฟป่า การส่งน้ำ และบริการสาธารณะ</h4>
                 <h5>องค์การบริหารส่วนตำบลแม่ลอย อำเภอเทิง จังหวัดเชียงราย</h5>
                 <p id="statsPrintPeriod" class="fw-bold">ข้อมูลทั้งหมดถึงปัจจุบัน</p>
             </div>
 
             <div class="print-summary-text" id="printSummaryText">
                 <div>ภารกิจทั้งหมด จำนวน <span id="pTotal">0</span> ครั้ง (รวม <span id="pTotalTrips">0</span> เที่ยว) แยกเป็น</div>
-                <div>1. การระงับเหตุไฟป่า จำนวน <span id="pFire">0</span> ครั้ง</div>
-                <div>2. การลาดตระเวน จำนวน <span id="pPatrol">0</span> ครั้ง</div>
-                <div>3. ส่งน้ำอุปโภค บริโภค / ล้างพื้นที่ / อื่นๆ จำนวน <span id="pOther">0</span> ครั้ง</div>
+                <div>1. ไฟป่า จำนวน <span id="pFire">0</span> ครั้ง</div>
+                <div>2. ลาดตระเวน จำนวน <span id="pPatrol">0</span> ครั้ง</div>
+                <div>3. ส่งน้ำอุปโภค บริโภค จำนวน <span id="pWater">0</span> ครั้ง</div>
+                <div>4. ล้างพื้นที่สาธารณะ จำนวน <span id="pClean">0</span> ครั้ง</div>
+                <div>5. บริการอื่นๆ จำนวน <span id="pOther">0</span> ครั้ง</div>
             </div>
 
-            <!-- การ์ดสรุปสถิติ 4 ช่อง -->
+            <!-- การ์ดสรุปสถิติ 6 ช่องขนาดกะทัดรัด (กดที่กล่องเพื่อกรองข้อมูลตามประเภทได้) -->
             <div class="row g-2 mb-3 stat-card-row">
-                <div class="col-6 col-md-3">
-                    <div class="card stat-card bg-warning text-dark shadow-sm">
+                <div class="col-6 col-md-4 col-lg-2">
+                    <div class="card stat-card bg-warning text-dark shadow-sm active-filter" id="cardFilter_ALL" onclick="filterByDutyCard('ALL')" title="คลิกเพื่อแสดงภารกิจทั้งหมด">
                         <h6>ภารกิจทั้งหมด</h6>
-                        <h3><span id="totalCount">0</span> <small class="fs-6 fw-normal">ครั้ง</small></h3>
+                        <h4><span id="totalCount">0</span> <small class="fs-6 fw-normal">ครั้ง</small></h4>
                         <i class="fa-solid fa-clipboard-list stat-icon"></i>
                     </div>
                 </div>
-                <div class="col-6 col-md-3">
-                    <div class="card stat-card bg-success text-white shadow-sm">
-                        <h6>รวมจำนวนเที่ยว</h6>
-                        <h3><span id="totalTripsCount">0</span> <small class="fs-6 fw-normal">เที่ยว</small></h3>
-                        <i class="fa-solid fa-truck-moving stat-icon"></i>
-                    </div>
-                </div>
-                <div class="col-6 col-md-3">
-                    <div class="card stat-card bg-danger text-white shadow-sm">
-                        <h6>ระงับเหตุไฟป่า</h6>
-                        <h3><span id="fireCount">0</span> <small class="fs-6 fw-normal">ครั้ง</small></h3>
+                <div class="col-6 col-md-4 col-lg-2">
+                    <div class="card stat-card bg-danger text-white shadow-sm" id="cardFilter_ไฟป่า" onclick="filterByDutyCard('ไฟป่า')" title="คลิกเพื่อแสดงเฉพาะไฟป่า">
+                        <h6>ไฟป่า</h6>
+                        <h4><span id="fireCount">0</span> <small class="fs-6 fw-normal">ครั้ง</small></h4>
                         <i class="fa-solid fa-fire stat-icon"></i>
                     </div>
                 </div>
-                <div class="col-6 col-md-3">
-                    <div class="card stat-card bg-info text-white shadow-sm">
-                        <h6>ลาดตระเวน / บริการน้ำ</h6>
-                        <h3><span id="patrolAndServiceCount">0</span> <small class="fs-6 fw-normal">ครั้ง</small></h3>
+                <div class="col-6 col-md-4 col-lg-2">
+                    <div class="card stat-card bg-primary text-white shadow-sm" id="cardFilter_ลาดตระเวน" onclick="filterByDutyCard('ลาดตระเวน')" title="คลิกเพื่อแสดงเฉพาะลาดตระเวน">
+                        <h6>ลาดตระเวน</h6>
+                        <h4><span id="patrolCount">0</span> <small class="fs-6 fw-normal">ครั้ง</small></h4>
+                        <i class="fa-solid fa-shield-halved stat-icon"></i>
+                    </div>
+                </div>
+                <div class="col-6 col-md-4 col-lg-2">
+                    <div class="card stat-card bg-info text-dark shadow-sm" id="cardFilter_ส่งน้ำอุปโภค บริโภค" onclick="filterByDutyCard('ส่งน้ำอุปโภค บริโภค')" title="คลิกเพื่อแสดงเฉพาะส่งน้ำอุปโภคบริโภค">
+                        <h6>ส่งน้ำอุปโภคบริโภค</h6>
+                        <h4><span id="waterCount">0</span> <small class="fs-6 fw-normal">ครั้ง</small></h4>
                         <i class="fa-solid fa-droplet stat-icon"></i>
+                    </div>
+                </div>
+                <div class="col-6 col-md-4 col-lg-2">
+                    <div class="card stat-card bg-success text-white shadow-sm" id="cardFilter_ล้างพื้นที่สาธารณะ" onclick="filterByDutyCard('ล้างพื้นที่สาธารณะ')" title="คลิกเพื่อแสดงเฉพาะล้างพื้นที่">
+                        <h6>ล้างพื้นที่</h6>
+                        <h4><span id="cleanCount">0</span> <small class="fs-6 fw-normal">ครั้ง</small></h4>
+                        <i class="fa-solid fa-spray-can-sparkles stat-icon"></i>
+                    </div>
+                </div>
+                <div class="col-6 col-md-4 col-lg-2">
+                    <div class="card stat-card text-white shadow-sm" style="background-color: #8e24aa;" id="cardFilter_อื่นๆ" onclick="filterByDutyCard('อื่นๆ')" title="คลิกเพื่อแสดงเฉพาะบริการอื่นๆ">
+                        <h6>บริการอื่นๆ</h6>
+                        <h4><span id="otherCount">0</span> <small class="fs-6 fw-normal">ครั้ง</small></h4>
+                        <i class="fa-solid fa-hand-holding-heart stat-icon"></i>
                     </div>
                 </div>
             </div>
@@ -655,7 +694,10 @@
             </div>
 
             <div class="main-card p-3">
-                <h5 class="mb-3 text-danger fw-bold no-print"><i class="fa-solid fa-table me-2"></i> สรุปรายการข้อมูลรายงานสถิติ</h5>
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 no-print">
+                    <h5 class="mb-0 text-danger fw-bold"><i class="fa-solid fa-table me-2"></i> สรุปรายการข้อมูลรายงานสถิติ <span id="activeFilterBadge" class="badge bg-secondary ms-1 fs-6 fw-normal">ทั้งหมด</span></h5>
+                    <small class="text-muted">* คลิกที่กล่องสรุปด้านบนเพื่อเลือกดูเฉพาะประเภทภารกิจ</small>
+                </div>
                 <div class="table-responsive">
                     <table class="table table-sm table-striped table-hover align-middle" id="statsTable">
                         <thead class="table-warning">
@@ -684,7 +726,7 @@
         <div id="sectionMap" class="content-section" style="display: none;">
             
             <div class="print-header">
-                <h4>แผนที่แสดงจุดเกิดเหตุและพื้นที่ปฏิบัติงานเฝ้าระวัง/ดับไฟป่า</h4>
+                <h4>แผนที่แสดงจุดเกิดเหตุและพื้นที่ปฏิบัติภารกิจเฝ้าระวังไฟป่า การส่งน้ำ และบริการสาธารณะ</h4>
                 <h5>องค์การบริหารส่วนตำบลแม่ลอย อำเภอเทิง จังหวัดเชียงราย</h5>
                 <p id="mapPrintPeriod" class="fw-bold">ข้อมูลทั้งหมดถึงปัจจุบัน</p>
             </div>
@@ -746,6 +788,7 @@
         let markersLayer = null;
         let allRecords = [];
         let currentFilteredStats = [];
+        let selectedDutyCard = 'ALL'; // ตัวแปรเก็บสถานะกล่องประเภทภารกิจที่เลือก
         let pendingDeleteRow = null;
         let isMapFullscreen = false;
         let pendingReportType = 'print'; // 'print' หรือ 'word'
@@ -809,14 +852,19 @@
         function getStatsPeriodText() {
             let start = document.getElementById('statsStartMonth').value;
             let end = document.getElementById('statsEndMonth').value;
+            let baseText = "ข้อมูลทั้งหมดถึงปัจจุบัน";
             if (start && end) {
-                return `ประจำช่วงเดือน ${formatMonthYearThai(start)} ถึง ${formatMonthYearThai(end)}`;
+                baseText = `ประจำช่วงเดือน ${formatMonthYearThai(start)} ถึง ${formatMonthYearThai(end)}`;
             } else if (start) {
-                return `ตั้งแต่เดือน ${formatMonthYearThai(start)} เป็นต้นไป`;
+                baseText = `ตั้งแต่เดือน ${formatMonthYearThai(start)} เป็นต้นไป`;
             } else if (end) {
-                return `ข้อมูลถึงเดือน ${formatMonthYearThai(end)}`;
+                baseText = `ข้อมูลถึงเดือน ${formatMonthYearThai(end)}`;
             }
-            return "ข้อมูลทั้งหมดถึงปัจจุบัน";
+
+            if (selectedDutyCard !== 'ALL') {
+                baseText += ` (เฉพาะภารกิจ: ${selectedDutyCard})`;
+            }
+            return baseText;
         }
 
         // เปิดหน้าต่างเลือกรูปแบบรายงาน
@@ -847,10 +895,10 @@
         function buildPrintPhotoAppendixHtml(records) {
             let recordsWithImgs = records.filter(item => item.images && item.images.length > 0);
             if (recordsWithImgs.length === 0) {
-                return `<div class="mt-4"><b>ภาคผนวก : ภาพถ่ายประกอบการปฏิบัติงาน</b><p class="text-muted">ไม่มีภาพถ่ายประกอบในช่วงเวลาที่เลือก</p></div>`;
+                return `<div class="mt-4"><b>ภาคผนวก : ภาพถ่ายประกอบการปฏิบัติภารกิจเฝ้าระวังไฟป่า การส่งน้ำ และบริการสาธารณะ</b><p class="text-muted">ไม่มีภาพถ่ายประกอบในช่วงเวลาที่เลือก</p></div>`;
             }
 
-            let html = `<div style="text-align:center; font-size:18pt; font-weight:bold; margin-bottom:10px; border-bottom:1px solid #000; padding-bottom:4px;">ภาพถ่ายประกอบการปฏิบัติงานเฝ้าระวังและดับไฟป่า</div>`;
+            let html = `<div style="text-align:center; font-size:18pt; font-weight:bold; margin-bottom:10px; border-bottom:1px solid #000; padding-bottom:4px;">ภาพถ่ายประกอบการปฏิบัติภารกิจเฝ้าระวังไฟป่า การส่งน้ำ และบริการสาธารณะ</div>`;
             recordsWithImgs.forEach((item, idx) => {
                 let imgsSlice = item.images.slice(0, 4);
                 let imgsTags = imgsSlice.map(url => `<img src="${url}" alt="ภาพประกอบ">`).join('');
@@ -883,11 +931,10 @@
                         if (img.complete) return Promise.resolve();
                         return new Promise(resolve => {
                             img.onload = resolve;
-                            img.onerror = resolve; // กันค้างกรณีรูปใดรูปหนึ่งมีปัญหา
+                            img.onerror = resolve;
                         });
                     });
 
-                    // รอให้รูปภาพทั้งหมดโหลดเสร็จ (หรือสูงสุดไม่เกิน 10 วินาที) แล้วค่อยเปิดหน้าต่างพิมพ์
                     Promise.race([
                         Promise.all(imagePromises),
                         new Promise(resolve => setTimeout(resolve, 10000))
@@ -926,7 +973,9 @@
 
             let fire = records.filter(item => item.duty === 'ไฟป่า').length;
             let patrol = records.filter(item => item.duty === 'ลาดตระเวน').length;
-            let otherService = records.filter(item => item.duty !== 'ไฟป่า' && item.duty !== 'ลาดตระเวน').length;
+            let water = records.filter(item => item.duty === 'ส่งน้ำอุปโภค บริโภค').length;
+            let clean = records.filter(item => item.duty === 'ล้างพื้นที่สาธารณะ').length;
+            let otherService = records.filter(item => item.duty.startsWith('อื่นๆ')).length;
             let total = records.length;
             let totalTrips = records.reduce((sum, item) => sum + (Number(item.trips) || 1), 0);
             let periodText = getStatsPeriodText();
@@ -969,7 +1018,7 @@
                     photoSectionHtml = `
                         <br clear="all" style="page-break-before: always;" />
                         <div class="header-box">
-                            <p class="header-title">ภาพถ่ายประกอบการปฏิบัติงานเฝ้าระวังและดับไฟป่า</p>
+                            <p class="header-title">ภาพถ่ายประกอบการปฏิบัติภารกิจเฝ้าระวังไฟป่า การส่งน้ำ และบริการสาธารณะ</p>
                             <p class="header-subtitle">องค์การบริหารส่วนตำบลแม่ลอย อำเภอเทิง จังหวัดเชียงราย</p>
                         </div>
                         ${photoItemsHtml}
@@ -981,7 +1030,7 @@
                 <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
                 <head>
                     <meta charset='utf-8'>
-                    <title>รายงานสรุปผลการปฏิบัติงานเฝ้าระวังและดับไฟป่า</title>
+                    <title>รายงานสรุปผลการปฏิบัติภารกิจเฝ้าระวังไฟป่า การส่งน้ำ และบริการสาธารณะ</title>
                     <style>
                         @page {
                             size: A4 portrait;
@@ -1036,15 +1085,17 @@
                 </head>
                 <body>
                     <div class="header-box">
-                        <p class="header-title">รายงานสรุปผลการปฏิบัติงานเฝ้าระวังและดับไฟป่า</p>
+                        <p class="header-title">รายงานสรุปผลการปฏิบัติภารกิจเฝ้าระวังไฟป่า การส่งน้ำ และบริการสาธารณะ</p>
                         <p class="header-subtitle">องค์การบริหารส่วนตำบลแม่ลอย อำเภอเทิง จังหวัดเชียงราย</p>
                         <p class="header-period">${periodText}</p>
                     </div>
                     <div class="summary-box">
                         <div>ภารกิจทั้งหมด จำนวน <b>${total}</b> ครั้ง (รวม <b>${totalTrips}</b> เที่ยว) แยกเป็น</div>
-                        <div>1. การระงับเหตุไฟป่า จำนวน <b>${fire}</b> ครั้ง</div>
-                        <div>2. การลาดตระเวน จำนวน <b>${patrol}</b> ครั้ง</div>
-                        <div>3. ส่งน้ำอุปโภค บริโภค / ล้างพื้นที่ / อื่นๆ จำนวน <b>${otherService}</b> ครั้ง</div>
+                        <div>1. ไฟป่า จำนวน <b>${fire}</b> ครั้ง</div>
+                        <div>2. ลาดตระเวน จำนวน <b>${patrol}</b> ครั้ง</div>
+                        <div>3. ส่งน้ำอุปโภค บริโภค จำนวน <b>${water}</b> ครั้ง</div>
+                        <div>4. ล้างพื้นที่สาธารณะ จำนวน <b>${clean}</b> ครั้ง</div>
+                        <div>5. บริการอื่นๆ จำนวน <b>${otherService}</b> ครั้ง</div>
                     </div>
                     <table class="data-table">
                         <thead>
@@ -1074,7 +1125,7 @@
             let link = document.createElement('a');
             link.href = url;
             let suffix = includePhotos ? '_พร้อมภาพประกอบ' : '';
-            link.download = `รายงานสถิติเฝ้าระวังไฟป่า_อบต.แม่ลอย${suffix}.doc`;
+            link.download = `รายงานผลการปฏิบัติภารกิจ_อบต.แม่ลอย${suffix}.doc`;
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
@@ -1405,31 +1456,63 @@
             return "";
         }
 
+        // ฟังก์ชันเมื่อกดที่กล่องสรุปด้านบนเพื่อกรองข้อมูลเฉพาะประเภท
+        function filterByDutyCard(dutyType) {
+            selectedDutyCard = dutyType;
+            
+            // อัปเดตกรอบ active บนกล่องที่เลือก
+            document.querySelectorAll('.stat-card').forEach(el => el.classList.remove('active-filter'));
+            let activeCard = document.getElementById('cardFilter_' + dutyType);
+            if (activeCard) activeCard.classList.add('active-filter');
+
+            // อัปเดตป้ายชื่อตัวกรองตรงหัวตาราง
+            let badgeText = (dutyType === 'ALL') ? 'ทั้งหมด' : dutyType;
+            document.getElementById('activeFilterBadge').innerText = badgeText;
+
+            applyStatsFilter();
+        }
+
+        // อัปเดตตัวเลขบนการ์ด 6 ช่องตามช่วงเดือนที่เลือก (ก่อนกรองประเภทภารกิจ)
+        function updateSummaryCards(dateFilteredRecords) {
+            let fire = dateFilteredRecords.filter(item => item.duty === 'ไฟป่า').length;
+            let patrol = dateFilteredRecords.filter(item => item.duty === 'ลาดตระเวน').length;
+            let water = dateFilteredRecords.filter(item => item.duty === 'ส่งน้ำอุปโภค บริโภค').length;
+            let clean = dateFilteredRecords.filter(item => item.duty === 'ล้างพื้นที่สาธารณะ').length;
+            let other = dateFilteredRecords.filter(item => item.duty.startsWith('อื่นๆ')).length;
+            let total = dateFilteredRecords.length;
+
+            document.getElementById('totalCount').innerText = total;
+            document.getElementById('fireCount').innerText = fire;
+            document.getElementById('patrolCount').innerText = patrol;
+            document.getElementById('waterCount').innerText = water;
+            document.getElementById('cleanCount').innerText = clean;
+            document.getElementById('otherCount').innerText = other;
+        }
+
         function renderStatsTable(records) {
             currentFilteredStats = records;
 
             let fire = records.filter(item => item.duty === 'ไฟป่า').length;
             let patrol = records.filter(item => item.duty === 'ลาดตระเวน').length;
-            let otherService = records.filter(item => item.duty !== 'ไฟป่า' && item.duty !== 'ลาดตระเวน').length;
+            let water = records.filter(item => item.duty === 'ส่งน้ำอุปโภค บริโภค').length;
+            let clean = records.filter(item => item.duty === 'ล้างพื้นที่สาธารณะ').length;
+            let otherService = records.filter(item => item.duty.startsWith('อื่นๆ')).length;
             let total = records.length;
             let totalTrips = records.reduce((sum, item) => sum + (Number(item.trips) || 1), 0);
-
-            document.getElementById('totalCount').innerText = total;
-            document.getElementById('totalTripsCount').innerText = totalTrips;
-            document.getElementById('fireCount').innerText = fire;
-            document.getElementById('patrolAndServiceCount').innerText = patrol + otherService;
 
             document.getElementById('pTotal').innerText = total;
             document.getElementById('pTotalTrips').innerText = totalTrips;
             document.getElementById('pFire').innerText = fire;
             document.getElementById('pPatrol').innerText = patrol;
+            document.getElementById('pWater').innerText = water;
+            document.getElementById('pClean').innerText = clean;
             document.getElementById('pOther').innerText = otherService;
 
             let tbody = document.getElementById('statsTableBody');
             tbody.innerHTML = '';
 
             if (records.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="9" class="text-center text-muted py-3">ไม่พบข้อมูลในช่วงเวลาที่เลือก</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="9" class="text-center text-muted py-3">ไม่พบข้อมูลตามเงื่อนไขที่เลือก</td></tr>`;
                 return;
             }
 
@@ -1464,20 +1547,34 @@
             let start = document.getElementById('statsStartMonth').value;
             let end = document.getElementById('statsEndMonth').value;
             
-            let filtered = allRecords.filter(item => {
+            // 1. กรองตามช่วงเดือน/ปี ก่อน เพื่ออัปเดตตัวเลขรวมบนการ์ด 6 กล่อง
+            let dateFiltered = allRecords.filter(item => {
                 let ym = getItemYearMonth(item);
                 if (!ym) return true;
                 if (start && ym < start) return false;
                 if (end && ym > end) return false;
                 return true;
             });
-            renderStatsTable(filtered);
+
+            updateSummaryCards(dateFiltered);
+
+            // 2. กรองตามประเภทกล่องที่คลิกเลือก
+            let finalFiltered = dateFiltered;
+            if (selectedDutyCard !== 'ALL') {
+                if (selectedDutyCard === 'อื่นๆ') {
+                    finalFiltered = dateFiltered.filter(item => item.duty.startsWith('อื่นๆ'));
+                } else {
+                    finalFiltered = dateFiltered.filter(item => item.duty === selectedDutyCard);
+                }
+            }
+
+            renderStatsTable(finalFiltered);
         }
 
         function resetStatsFilter() {
             document.getElementById('statsStartMonth').value = '';
             document.getElementById('statsEndMonth').value = '';
-            renderStatsTable(allRecords);
+            filterByDutyCard('ALL');
         }
 
         async function loadStats() {
