@@ -1,20 +1,1425 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>ระบบเฝ้าระวังและดับไฟป่า อบต.แม่ลอย</title>
-  <!-- ไอคอนรูปไฟ (Favicon) -->
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔥</text></svg>">
-  <style>
-    body, html { margin: 0; padding: 0; height: 100%; width: 100%; overflow: hidden; }
-    iframe { width: 100%; height: 100%; border: none; display: block; }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบเฝ้าระวังและดับไฟป่า องค์การบริหารส่วนตำบลแม่ลอย</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts (Prompt & Sarabun) -->
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Leaflet CSS for Map -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        :root {
+            --primary-red: #b71c1c;
+            --primary-orange: #e65100;
+            --accent-gold: #ffb300;
+            --bg-cream: #f4f6f9;
+        }
+        body { 
+            font-family: 'Sarabun', sans-serif; 
+            background: linear-gradient(180deg, #fff8f5 0%, #f1f4f8 100%);
+            min-height: 100vh;
+            color: #2c3e50;
+        }
+        h1, h2, h3, h4, h5, h6, .navbar-brand, .nav-link, .btn {
+            font-family: 'Prompt', 'Sarabun', sans-serif;
+        }
+
+        .navbar { 
+            background: linear-gradient(135deg, #8e0000 0%, #c62828 55%, #ef6c00 100%);
+            border-bottom: 3px solid #ffca28;
+            padding: 10px 0;
+        }
+        .navbar-brand {
+            font-size: 1.05rem;
+            letter-spacing: 0.3px;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.3);
+        }
+        .brand-icon-badge {
+            background: rgba(255, 255, 255, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            border-radius: 8px;
+            padding: 5px 8px;
+            margin-right: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .navbar-nav { 
+            flex-direction: row !important; 
+            gap: 6px; 
+            background: rgba(0, 0, 0, 0.22);
+            padding: 4px;
+            border-radius: 50px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .nav-link { 
+            color: #ffffff !important; 
+            font-weight: 500; 
+            cursor: pointer; 
+            border-radius: 50px; 
+            padding: 6px 14px !important; 
+            transition: all 0.25s ease; 
+            white-space: nowrap; 
+            font-size: 13.5px; 
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .nav-link:hover { 
+            background-color: rgba(255, 255, 255, 0.22); 
+            color: #fff !important; 
+        }
+        .nav-link.active { 
+            background: linear-gradient(135deg, #ffca28, #ffb300) !important; 
+            color: #1a1a1a !important; 
+            font-weight: 700; 
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.28);
+            transform: translateY(-1px);
+        }
+
+        .main-card { 
+            border: none; 
+            border-radius: 16px; 
+            box-shadow: 0 8px 24px rgba(142, 0, 0, 0.07); 
+            background: #ffffff;
+            overflow: hidden;
+        }
+        .card-header-banner {
+            background: linear-gradient(90deg, #fff3e0 0%, #ffffff 100%);
+            border-bottom: 2px solid #ffe0b2;
+            padding: 16px 24px;
+        }
+        .form-label {
+            color: #37474f;
+            font-size: 0.95rem;
+            margin-bottom: 6px;
+        }
+        .form-control, .form-select {
+            border-radius: 10px;
+            border: 1.5px solid #dce1e7;
+            padding: 9px 13px;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: #ef6c00;
+            box-shadow: 0 0 0 0.2rem rgba(239, 108, 0, 0.15);
+        }
+        .btn-save { 
+            background: linear-gradient(135deg, #d84315, #ef6c00); 
+            border: none; 
+            color: white;
+            font-weight: 600;
+            border-radius: 10px;
+            padding: 10px 28px;
+            box-shadow: 0 4px 12px rgba(216, 67, 21, 0.3);
+            transition: all 0.2s;
+        }
+        .btn-save:hover { 
+            background: linear-gradient(135deg, #bf360c, #e65100); 
+            color: white;
+            transform: translateY(-1px);
+        }
+        
+        .stat-card { 
+            border-radius: 14px; 
+            padding: 14px 16px; 
+            border: none;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.2s;
+        }
+        .stat-card:hover { transform: translateY(-2px); }
+        .stat-card h6 { font-size: 13px; margin-bottom: 4px; opacity: 0.9; font-weight: 500; }
+        .stat-card h3 { font-size: 24px; font-weight: 700; margin-bottom: 0; }
+        .stat-card .stat-icon {
+            position: absolute;
+            right: 12px;
+            bottom: 8px;
+            font-size: 2.2rem;
+            opacity: 0.18;
+        }
+
+        /* Responsive Table สำหรับหน้าจอมือถือ */
+        @media screen and (max-width: 767.98px) {
+            .navbar-brand { font-size: 0.92rem; max-width: 100%; margin-bottom: 6px; }
+            .navbar .container { flex-direction: column; align-items: stretch !important; }
+            .navbar-nav { justify-content: space-between; width: 100%; margin-top: 4px; }
+            .nav-link { flex: 1; justify-content: center; padding: 6px 8px !important; font-size: 13px; }
+
+            #statsTable thead { display: none; }
+            #statsTable, #statsTable tbody, #statsTable tr, #statsTable td {
+                display: block;
+                width: 100%;
+            }
+            #statsTable tr {
+                background: #ffffff;
+                border: 1.5px solid #ffe0b2;
+                border-left: 5px solid #e65100;
+                border-radius: 12px;
+                margin-bottom: 14px;
+                padding: 10px 14px;
+                box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+            }
+            #statsTable td {
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-start;
+                text-align: right;
+                padding: 6px 0;
+                border-bottom: 1px dashed #eceff1;
+                font-size: 14px;
+                gap: 12px;
+            }
+            #statsTable td:last-child {
+                border-bottom: none;
+                padding-top: 10px;
+                justify-content: flex-end;
+            }
+            #statsTable td::before {
+                content: attr(data-label);
+                font-weight: 700;
+                color: #546e7a;
+                text-align: left;
+                white-space: nowrap;
+                flex-shrink: 0;
+            }
+            #statsTable td.col-actions::before { display: none; }
+            #statsTable td.col-actions { gap: 8px; }
+            #statsTable td.col-actions .btn { flex: 1; padding: 6px 10px; }
+            .mobile-btn-label { display: inline !important; margin-left: 4px; }
+        }
+        .mobile-btn-label { display: none; }
+
+        .map-wrapper { position: relative; }
+        #map { height: 500px; border-radius: 12px; border: 1px solid #dce1e7; transition: all 0.3s ease; }
+        .fullscreen-map {
+            position: fixed !important;
+            top: 0 !important; left: 0 !important;
+            width: 100vw !important; height: 100vh !important;
+            z-index: 99999 !important;
+            border-radius: 0 !important;
+        }
+        .btn-fullscreen {
+            position: absolute; top: 12px; right: 12px; z-index: 1000;
+            background: white; border: 2px solid rgba(0,0,0,0.2);
+            border-radius: 8px; padding: 6px 12px; cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.25); font-size: 13px; font-weight: bold;
+        }
+        .btn-fullscreen:hover { background-color: #f4f4f4; }
+        
+        .preview-img { width: 80px; height: 80px; object-fit: cover; border-radius: 10px; margin-right: 5px; border: 2px solid #ffccbc; }
+        
+        .popup-img-container {
+            max-height: 180px;
+            overflow-y: auto;
+            border-radius: 6px;
+            border: 1px solid #e0e0e0;
+            padding: 4px;
+            background-color: #f9f9f9;
+        }
+        .popup-img-item { width: 100%; max-height: 140px; object-fit: cover; border-radius: 4px; margin-bottom: 6px; border: 1px solid #ddd; display: block; cursor: pointer; }
+        .popup-img-item:last-child { margin-bottom: 0; }
+        
+        .gallery-modal { display: none; position: fixed; z-index: 20000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.85); overflow-y: auto; padding: 30px 15px; }
+        .gallery-container { max-width: 600px; margin: 0 auto; text-align: center; }
+        .gallery-img-item { width: 100%; max-height: 500px; object-fit: contain; border-radius: 8px; margin-bottom: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.4); background: #222; }
+        .gallery-close { position: fixed; top: 15px; right: 25px; color: #fff; font-size: 38px; font-weight: bold; cursor: pointer; z-index: 20001; }
+
+        .custom-alert { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 10000; display: none; justify-content: center; align-items: center; }
+        .custom-alert-box { background: white; padding: 25px; border-radius: 16px; text-align: center; width: 320px; box-shadow: 0 8px 25px rgba(0,0,0,0.2); }
+        .loading-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.55); z-index: 9999; display: none; justify-content: center; align-items: center; color: white; }
+
+        .print-header { display: none; }
+        .print-summary-text { display: none; }
+        .print-map-legend { display: none; }
+
+        @media print {
+            body { 
+                background: white !important; 
+                font-family: 'TH SarabunPSK', 'Sarabun', sans-serif !important;
+                font-size: 16pt; 
+                -webkit-print-color-adjust: exact !important; 
+                print-color-adjust: exact !important; 
+            }
+            .navbar, .no-print, .btn, .btn-fullscreen, .legend-box-top, .stat-card-row { display: none !important; }
+            .main-card, .card { box-shadow: none !important; border: none !important; padding: 0 !important; background: white !important; }
+            .container { max-width: 100% !important; width: 100% !important; margin: 0 !important; padding: 0 !important; }
+            
+            .print-header { display: block !important; text-align: center; margin-bottom: 12px; border-bottom: 1.5px solid #000; padding-bottom: 6px; }
+            .print-header h4 { font-family: 'TH SarabunPSK', 'Sarabun', sans-serif !important; font-size: 20pt; font-weight: bold; margin-bottom: 2px; color: #000 !important; }
+            .print-header h5 { font-family: 'TH SarabunPSK', 'Sarabun', sans-serif !important; font-size: 18pt; margin-bottom: 2px; color: #000 !important; }
+            .print-header p { font-family: 'TH SarabunPSK', 'Sarabun', sans-serif !important; font-size: 16pt; margin-bottom: 0; color: #000 !important; }
+            
+            .print-summary-text { 
+                display: block !important; 
+                margin-bottom: 12px; 
+                font-family: 'TH SarabunPSK', 'Sarabun', sans-serif !important;
+                font-size: 16pt; 
+                line-height: 1.4;
+                padding-left: 5px;
+                color: #000 !important;
+            }
+
+            body.printing-stats #sectionForm, body.printing-stats #sectionMap { display: none !important; }
+            body.printing-stats #sectionStats { display: block !important; }
+
+            body.printing-map #sectionForm, body.printing-map #sectionStats { display: none !important; }
+            body.printing-map #sectionMap { display: block !important; }
+            
+            body.printing-map #map { 
+                height: 520px !important; 
+                width: 100% !important; 
+                border: 1px solid #000 !important; 
+                border-radius: 4px; 
+                page-break-inside: avoid;
+            }
+
+            .print-map-legend {
+                display: block !important;
+                margin-top: 12px;
+                font-family: 'TH SarabunPSK', 'Sarabun', sans-serif !important;
+                font-size: 15pt;
+                font-weight: bold;
+                text-align: left;
+                padding-left: 5px;
+                page-break-inside: avoid;
+            }
+            .legend-red { color: #d32f2f !important; }
+            .legend-blue { color: #1976d2 !important; }
+            .legend-cyan { color: #0097a7 !important; }
+            .legend-green { color: #388e3c !important; }
+            .legend-purple { color: #7b1fa2 !important; }
+
+            .col-coords, .col-images, .col-actions { display: none !important; }
+            
+            #statsTable { display: table !important; width: 100% !important; border-collapse: collapse !important; margin-top: 8px; }
+            #statsTable thead { display: table-header-group !important; }
+            #statsTable tbody { display: table-row-group !important; }
+            #statsTable tr { display: table-row !important; border: none !important; box-shadow: none !important; margin: 0 !important; padding: 0 !important; }
+            #statsTable th, #statsTable td { 
+                display: table-cell !important;
+                font-family: 'TH SarabunPSK', 'Sarabun', sans-serif !important;
+                border: 1px solid #000 !important; 
+                padding: 4px 6px !important; 
+                font-size: 15pt !important; 
+                vertical-align: middle !important;
+                text-align: left !important;
+                color: #000 !important;
+            }
+            #statsTable td::before { display: none !important; }
+            #statsTable thead th { 
+                background-color: #f2f2f2 !important; 
+                text-align: center !important; 
+                font-weight: bold !important;
+            }
+            .badge-duty { 
+                font-size: 15pt !important; 
+                font-weight: normal !important; 
+                color: #000 !important; 
+                background: none !important; 
+                border: none !important; 
+                padding: 0 !important;
+            }
+            .table-responsive { overflow: visible !important; }
+        }
+    </style>
 </head>
 <body>
-  <iframe 
-    src="https://script.google.com/macros/s/AKfycbzAWgcBZZVl9d_upjq6fntq8CPnObj4C1ewAS0y5F8pgI4G8beog2VJPV810ucppWla/exec" 
-    allow="geolocation *; camera *; microphone *">
-  </iframe>
+
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="text-center">
+            <div class="spinner-border text-warning" style="width: 3rem; height: 3rem;" role="status"></div>
+            <h5 class="mt-3 fw-bold">กำลังประมวลผล...</h5>
+        </div>
+    </div>
+
+    <!-- Gallery Modal -->
+    <div id="galleryModal" class="gallery-modal" onclick="closeGallery(event)">
+        <span class="gallery-close" onclick="closeGalleryDirect()">&times;</span>
+        <div class="gallery-container" id="galleryContainer"></div>
+    </div>
+
+    <!-- Custom Alert Modal -->
+    <div class="custom-alert" id="customAlertModal">
+        <div class="custom-alert-box">
+            <i class="fa-solid fa-circle-check text-success fa-3x mb-3" id="alertIcon"></i>
+            <h5 class="fw-bold mb-2" id="alertTitle">แจ้งเตือน</h5>
+            <p id="customAlertText" class="text-muted mb-4">บันทึกข้อมูลสำเร็จเรียบร้อยแล้ว</p>
+            <div id="alertButtons">
+                <button class="btn btn-save w-100" onclick="closeCustomAlert()">ตกลง</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navbar ด้านบน -->
+    <nav class="navbar navbar-dark shadow no-print">
+        <div class="container">
+            <a class="navbar-brand fw-bold d-flex align-items-center text-truncate" href="#">
+                <span class="brand-icon-badge">
+                    <i class="fa-solid fa-fire-flame-curved text-warning"></i>
+                </span>
+                <span>ระบบเฝ้าระวังและดับไฟป่า อบต.แม่ลอย</span>
+            </a>
+            <ul class="navbar-nav ms-auto mb-0">
+                <li class="nav-item">
+                    <a class="nav-link active" id="navForm" onclick="switchTab('form')">
+                        <i class="fa-solid fa-pen-to-square"></i><span>บันทึก</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" id="navStats" onclick="switchTab('stats')">
+                        <i class="fa-solid fa-chart-column"></i><span>สถิติ</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" id="navMap" onclick="switchTab('map')">
+                        <i class="fa-solid fa-map-location-dot"></i><span>แผนที่</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="container my-3 my-md-4">
+        
+        <!-- 1. หน้าบันทึกข้อมูล -->
+        <div id="sectionForm" class="content-section">
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="main-card border-top border-warning border-4">
+                        <div class="card-header-banner">
+                            <h4 class="mb-0 text-danger fw-bold d-flex align-items-center fs-5 fs-md-4" id="formTitle">
+                                <i class="fa-solid fa-file-circle-plus me-2 text-warning fs-3"></i>
+                                <span>แบบฟอร์มบันทึกข้อมูลการปฏิบัติงาน</span>
+                            </h4>
+                        </div>
+                        <div class="p-3 p-md-4">
+                            <form id="fireForm" onsubmit="handleFormSubmit(event)">
+                                <input type="hidden" id="editRowIndex" value="">
+                                
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold"><i class="fa-regular fa-calendar-days text-danger me-1"></i> วันที่ปฏิบัติงาน <span class="text-danger">*</span></label>
+                                    <input type="date" class="form-control" id="dateInput" required>
+                                </div>
+
+                                <div class="row g-3 mb-3">
+                                    <div class="col-md-8">
+                                        <label class="form-label fw-bold"><i class="fa-solid fa-list-check text-danger me-1"></i> หัวข้อปฏิบัติหน้าที่ <span class="text-danger">*</span></label>
+                                        <select class="form-select" id="dutySelect" onchange="toggleDutyFields()" required>
+                                            <option value="">-- เลือกหัวข้อปฏิบัติหน้าที่ --</option>
+                                            <option value="ไฟป่า">ไฟป่า</option>
+                                            <option value="ลาดตระเวน">ลาดตระเวน</option>
+                                            <option value="ส่งน้ำอุปโภค บริโภค">ส่งน้ำอุปโภค บริโภค</option>
+                                            <option value="ล้างพื้นที่สาธารณะ">ล้างพื้นที่สาธารณะ</option>
+                                            <option value="อื่นๆ">อื่นๆ (ระบุ...)</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label fw-bold"><i class="fa-solid fa-truck-moving text-danger me-1"></i> จำนวนเที่ยว <span class="text-danger">*</span></label>
+                                        <div class="input-group">
+                                            <input type="number" class="form-control text-center fw-bold" id="tripsInput" min="1" value="1" required>
+                                            <span class="input-group-text bg-light fw-semibold">เที่ยว</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- ช่องระบุรายละเอียดเมื่อเลือก "อื่นๆ" -->
+                                <div class="mb-3 p-3 rounded-3 border border-primary bg-primary bg-opacity-10" id="otherDutyContainer" style="display: none;">
+                                    <label class="form-label fw-bold text-primary"><i class="fa-solid fa-pen-nib me-1"></i> ระบุรายละเอียดการปฏิบัติหน้าที่อื่นๆ <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" id="otherDutyDetailInput" placeholder="ระบุลักษณะงานที่ปฏิบัติ เช่น ตัดกิ่งไม้กีดขวางทางจราจร">
+                                </div>
+
+                                <div class="row g-3 mb-3">
+                                    <div class="col-6">
+                                        <label class="form-label fw-bold"><i class="fa-regular fa-clock text-danger me-1"></i> เวลาเริ่มต้น <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" id="startTime" placeholder="เช่น 09.30" required>
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label fw-bold"><i class="fa-solid fa-clock-rotate-left text-danger me-1"></i> เวลาสิ้นสุด <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" id="endTime" placeholder="เช่น 11.45" required>
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold"><i class="fa-solid fa-map-pin text-danger me-1"></i> จุดเกิดเหตุ / พื้นที่ให้บริการ <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" id="locationInput" placeholder="เช่น ป่าชุมชน หมู่ที่ 11 หรือ วัดบ้านแม่ลอย หมู่ที่ 4" required>
+                                </div>
+
+                                <!-- ผลการปฏิบัติงาน: ไฟป่า -->
+                                <div class="mb-3 p-3 rounded-3 border border-danger bg-danger bg-opacity-10" id="fireResultContainer" style="display: none;">
+                                    <label class="form-label fw-bold text-danger"><i class="fa-solid fa-fire-extinguisher me-1"></i> ผลการปฏิบัติงานดับไฟป่า <span class="text-danger">*</span></label>
+                                    <select class="form-select" id="fireResultSelect">
+                                        <option value="">-- เลือกผลการปฏิบัติงาน --</option>
+                                        <option value="ควบคุมไฟได้">ควบคุมไฟได้</option>
+                                        <option value="ควบคุมไฟไม่ได้">ควบคุมไฟไม่ได้</option>
+                                    </select>
+                                </div>
+
+                                <!-- ผลการปฏิบัติงาน: ลาดตระเวน -->
+                                <div class="mb-3 p-3 rounded-3 border border-warning bg-warning bg-opacity-10" id="patrolResultContainer" style="display: none;">
+                                    <label class="form-label fw-bold text-dark"><i class="fa-solid fa-shield-halved me-1 text-warning"></i> ผลการปฏิบัติงานลาดตระเวน <span class="text-danger">*</span></label>
+                                    <div class="row g-2 align-items-center">
+                                        <div class="col-md-5">
+                                            <select class="form-select" id="patrolTypeSelect">
+                                                <option value="">-- เลือกประเภทการลาดตระเวน --</option>
+                                                <option value="ตั้งด่านหมู่ที่">ตั้งด่านหมู่ที่...</option>
+                                                <option value="สำรวจพื้นที่">สำรวจพื้นที่...เมตร</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-7">
+                                            <input type="text" class="form-control" id="patrolDetailInput" placeholder="ระบุเลขหมู่ หรือจำนวนเมตร">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- ผลการปฏิบัติงาน: ส่งน้ำ / ล้างพื้นที่ / อื่นๆ -->
+                                <div class="mb-3 p-3 rounded-3 border border-info bg-info bg-opacity-10" id="serviceResultContainer" style="display: none;">
+                                    <label class="form-label fw-bold text-dark"><i class="fa-solid fa-clipboard-check text-info me-1"></i> ผลการปฏิบัติงาน <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" id="serviceResultInput" placeholder="ระบุผลการปฏิบัติงาน เช่น ส่งน้ำเรียบร้อย ปริมาณ 6,000 ลิตร">
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold"><i class="fa-regular fa-images text-danger me-1"></i> อัปโหลดรูปภาพ (สูงสุด 5 ภาพ)</label>
+                                    <input type="file" class="form-control" id="imageInput" accept="image/*" multiple max="5" onchange="previewImages()">
+                                    <div class="form-text">สามารถเลือกรูปภาพได้พร้อมกันหลายรูป (ไม่เกิน 5 รูป)</div>
+                                    <div id="imagePreviewContainer" class="d-flex flex-wrap mt-2 gap-2"></div>
+                                </div>
+
+                                <div class="mb-4">
+                                    <label class="form-label fw-bold"><i class="fa-solid fa-location-crosshairs text-danger me-1"></i> พิกัด (Latitude, Longitude)</label>
+                                    <div class="input-group">
+                                        <input type="text" class="form-control" id="coordinatesInput" placeholder="เช่น 19.575012, 100.075034">
+                                        <button type="button" class="btn btn-outline-danger fw-semibold" onclick="getCurrentLocation()">
+                                            <i class="fa-solid fa-crosshairs me-1"></i> ดึงพิกัด
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="text-end pt-2 border-top" id="formActionButtons">
+                                    <button type="submit" class="btn btn-save w-100 w-md-auto px-5">
+                                        <i class="fa-solid fa-floppy-disk me-2"></i> บันทึกข้อมูล
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. หน้าสถิติ -->
+        <div id="sectionStats" class="content-section" style="display: none;">
+            
+            <div class="print-header">
+                <h4>รายงานสรุปผลการปฏิบัติงานเฝ้าระวังและดับไฟป่า</h4>
+                <h5>องค์การบริหารส่วนตำบลแม่ลอย อำเภอเทิง จังหวัดเชียงราย</h5>
+                <p id="statsPrintPeriod" class="fw-bold">ข้อมูลทั้งหมดถึงปัจจุบัน</p>
+            </div>
+
+            <div class="print-summary-text" id="printSummaryText">
+                <div>ภารกิจทั้งหมด จำนวน <span id="pTotal">0</span> ครั้ง (รวม <span id="pTotalTrips">0</span> เที่ยว) แยกเป็น</div>
+                <div>1. การระงับเหตุไฟป่า จำนวน <span id="pFire">0</span> ครั้ง</div>
+                <div>2. การลาดตระเวน จำนวน <span id="pPatrol">0</span> ครั้ง</div>
+                <div>3. ส่งน้ำอุปโภค บริโภค / ล้างพื้นที่ / อื่นๆ จำนวน <span id="pOther">0</span> ครั้ง</div>
+            </div>
+
+            <!-- การ์ดสรุปสถิติ 4 ช่อง -->
+            <div class="row g-2 mb-3 stat-card-row">
+                <div class="col-6 col-md-3">
+                    <div class="card stat-card bg-warning text-dark shadow-sm">
+                        <h6>ภารกิจทั้งหมด</h6>
+                        <h3><span id="totalCount">0</span> <small class="fs-6 fw-normal">ครั้ง</small></h3>
+                        <i class="fa-solid fa-clipboard-list stat-icon"></i>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="card stat-card bg-success text-white shadow-sm">
+                        <h6>รวมจำนวนเที่ยว</h6>
+                        <h3><span id="totalTripsCount">0</span> <small class="fs-6 fw-normal">เที่ยว</small></h3>
+                        <i class="fa-solid fa-truck-moving stat-icon"></i>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="card stat-card bg-danger text-white shadow-sm">
+                        <h6>ระงับเหตุไฟป่า</h6>
+                        <h3><span id="fireCount">0</span> <small class="fs-6 fw-normal">ครั้ง</small></h3>
+                        <i class="fa-solid fa-fire stat-icon"></i>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="card stat-card bg-info text-white shadow-sm">
+                        <h6>ลาดตระเวน / บริการน้ำ</h6>
+                        <h3><span id="patrolAndServiceCount">0</span> <small class="fs-6 fw-normal">ครั้ง</small></h3>
+                        <i class="fa-solid fa-droplet stat-icon"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="main-card p-3 mb-3 no-print">
+                <div class="row g-2 align-items-center">
+                    <div class="col-6 col-md-3">
+                        <label class="form-label small fw-bold mb-1"><i class="fa-regular fa-calendar me-1"></i> ตั้งแต่เดือน/ปี:</label>
+                        <input type="month" class="form-control form-control-sm" id="statsStartMonth">
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <label class="form-label small fw-bold mb-1"><i class="fa-regular fa-calendar-check me-1"></i> ถึงเดือน/ปี:</label>
+                        <input type="month" class="form-control form-control-sm" id="statsEndMonth">
+                    </div>
+                    <div class="col-12 col-md-6 text-md-end mt-2 mt-md-4 d-flex flex-wrap gap-1 justify-content-md-end">
+                        <button class="btn btn-warning btn-sm fw-bold flex-fill flex-md-grow-0" onclick="applyStatsFilter()"><i class="fa-solid fa-filter me-1"></i> กรอง</button>
+                        <button class="btn btn-secondary btn-sm flex-fill flex-md-grow-0" onclick="resetStatsFilter()"><i class="fa-solid fa-rotate-left me-1"></i> ล้าง</button>
+                        <button class="btn btn-dark btn-sm flex-fill flex-md-grow-0" onclick="printExecutiveReport('stats')"><i class="fa-solid fa-print me-1"></i> พิมพ์รายงาน</button>
+                        <button class="btn btn-primary btn-sm flex-fill flex-md-grow-0" onclick="exportStatsToWord()"><i class="fa-solid fa-file-word me-1"></i> ดาวน์โหลด Word</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="main-card p-3">
+                <h5 class="mb-3 text-danger fw-bold no-print"><i class="fa-solid fa-table me-2"></i> สรุปรายการข้อมูลรายงานสถิติ</h5>
+                <div class="table-responsive">
+                    <table class="table table-sm table-striped table-hover align-middle" id="statsTable">
+                        <thead class="table-warning">
+                            <tr>
+                                <th>วันที่</th>
+                                <th>ปฏิบัติหน้าที่</th>
+                                <th class="text-center">จำนวนเที่ยว</th>
+                                <th>เวลา</th>
+                                <th>จุดเกิดเหตุ / พื้นที่ให้บริการ</th>
+                                <th>ผลการปฏิบัติงาน</th>
+                                <th class="col-coords text-center">พิกัด</th>
+                                <th class="col-images">รูปภาพ</th>
+                                <th class="col-actions no-print">จัดการ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="statsTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. หน้าแผนที่ -->
+        <div id="sectionMap" class="content-section" style="display: none;">
+            
+            <div class="print-header">
+                <h4>แผนที่แสดงจุดเกิดเหตุและพื้นที่ปฏิบัติงานเฝ้าระวัง/ดับไฟป่า</h4>
+                <h5>องค์การบริหารส่วนตำบลแม่ลอย อำเภอเทิง จังหวัดเชียงราย</h5>
+                <p id="mapPrintPeriod" class="fw-bold">ข้อมูลทั้งหมดถึงปัจจุบัน</p>
+            </div>
+
+            <div class="main-card p-3 mb-3 no-print">
+                <div class="row g-2 align-items-center">
+                    <div class="col-6 col-md-4">
+                        <label class="form-label small fw-bold mb-1"><i class="fa-regular fa-calendar me-1"></i> ตั้งแต่เดือน/ปี:</label>
+                        <input type="month" class="form-control form-control-sm" id="mapStartMonth">
+                    </div>
+                    <div class="col-6 col-md-4">
+                        <label class="form-label small fw-bold mb-1"><i class="fa-regular fa-calendar-check me-1"></i> ถึงเดือน/ปี:</label>
+                        <input type="month" class="form-control form-control-sm" id="mapEndMonth">
+                    </div>
+                    <div class="col-12 col-md-4 text-md-end mt-2 mt-md-4 d-flex gap-1 justify-content-md-end">
+                        <button class="btn btn-warning btn-sm fw-bold flex-fill flex-md-grow-0" onclick="applyMapFilter()"><i class="fa-solid fa-filter me-1"></i> กรองจุด</button>
+                        <button class="btn btn-secondary btn-sm flex-fill flex-md-grow-0" onclick="resetMapFilter()"><i class="fa-solid fa-rotate-left me-1"></i> ล้าง</button>
+                        <button class="btn btn-dark btn-sm flex-fill flex-md-grow-0" onclick="printExecutiveReport('map')"><i class="fa-solid fa-print me-1"></i> พิมพ์แผนที่</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="main-card p-3">
+                <div class="d-flex flex-wrap gap-2 align-items-center mb-2 legend-box-top no-print">
+                    <span class="badge bg-danger">■ ไฟป่า</span>
+                    <span class="badge bg-primary">■ ลาดตระเวน</span>
+                    <span class="badge bg-info text-dark">■ ส่งน้ำอุปโภค บริโภค</span>
+                    <span class="badge bg-success">■ ล้างพื้นที่สาธารณะ</span>
+                    <span class="badge" style="background-color: #8e24aa;">■ อื่นๆ</span>
+                </div>
+                <div class="map-wrapper">
+                    <button class="btn-fullscreen no-print" onclick="toggleMapFullscreen()" id="btnFullscreenMap">
+                        <i class="fa-solid fa-expand me-1"></i> เต็มจอ
+                    </button>
+                    <div id="map"></div>
+                </div>
+                <div class="print-map-legend">
+                    คำอธิบายสัญลักษณ์: 
+                    <span class="legend-red me-2">■ ไฟป่า</span>
+                    <span class="legend-blue me-2">■ ลาดตระเวน</span>
+                    <span class="legend-cyan me-2">■ ส่งน้ำอุปโภค บริโภค</span>
+                    <span class="legend-green me-2">■ ล้างพื้นที่สาธารณะ</span>
+                    <span class="legend-purple">■ อื่นๆ</span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Bootstrap & Leaflet JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        // *** ใส่ Web App URL (/exec) ของ Google Apps Script ที่นี่ เพื่อให้ทำงานบน GitHub Pages ได้ ***
+        const API_URL = "https://script.google.com/macros/s/AKfycbzAWgcBZZVl9d_upjq6fntq8CPnObj4C1ewAS0y5F8pgI4G8beog2VJPV810ucppWla/exec";
+
+        let selectedImages = [];
+        let existingImages = [];
+        let mapInstance = null;
+        let markersLayer = null;
+        let allRecords = [];
+        let currentFilteredStats = [];
+        let pendingDeleteRow = null;
+        let isMapFullscreen = false;
+
+        // ฟังก์ชันกลางสำหรับเรียกใช้งานหลังบ้าน (รองรับทั้ง Apps Script และ GitHub Pages)
+        async function callBackend(action, payload = {}) {
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                return new Promise((resolve, reject) => {
+                    const runner = google.script.run.withSuccessHandler(resolve).withFailureHandler(reject);
+                    if (action === 'getData') runner.getData();
+                    else if (action === 'saveData') runner.saveData(payload.data);
+                    else if (action === 'updateData') runner.updateData(payload.rowIndex, payload.data);
+                    else if (action === 'deleteData') runner.deleteData(payload.rowIndex);
+                });
+            } else {
+                if (!API_URL || API_URL.includes("ใส่_WEB_APP_URL")) {
+                    throw new Error("กรุณาใส่ Web App URL ของ Google Apps Script ในไฟล์ index.html ก่อนใช้งาน");
+                }
+                if (action === 'getData') {
+                    const res = await fetch(`${API_URL}?action=getData`);
+                    return await res.json();
+                } else {
+                    const res = await fetch(API_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({ action: action, ...payload })
+                    });
+                    return await res.json();
+                }
+            }
+        }
+
+        function switchTab(tab) {
+            document.getElementById('sectionForm').style.display = 'none';
+            document.getElementById('sectionStats').style.display = 'none';
+            document.getElementById('sectionMap').style.display = 'none';
+
+            document.getElementById('navForm').classList.remove('active');
+            document.getElementById('navStats').classList.remove('active');
+            document.getElementById('navMap').classList.remove('active');
+
+            if (tab === 'form') {
+                document.getElementById('sectionForm').style.display = 'block';
+                document.getElementById('navForm').classList.add('active');
+            } else if (tab === 'stats') {
+                document.getElementById('sectionStats').style.display = 'block';
+                document.getElementById('navStats').classList.add('active');
+                loadStats();
+            } else if (tab === 'map') {
+                document.getElementById('sectionMap').style.display = 'block';
+                document.getElementById('navMap').classList.add('active');
+                initMap();
+            }
+        }
+
+        function formatMonthYearThai(ymStr) {
+            if (!ymStr) return "";
+            let parts = ymStr.split('-');
+            let year = parseInt(parts[0]) + 543;
+            let months = ["มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน", "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"];
+            let mName = months[parseInt(parts[1]) - 1];
+            return `${mName} ${year}`;
+        }
+
+        function getStatsPeriodText() {
+            let start = document.getElementById('statsStartMonth').value;
+            let end = document.getElementById('statsEndMonth').value;
+            if (start && end) {
+                return `ประจำช่วงเดือน ${formatMonthYearThai(start)} ถึง ${formatMonthYearThai(end)}`;
+            } else if (start) {
+                return `ตั้งแต่เดือน ${formatMonthYearThai(start)} เป็นต้นไป`;
+            } else if (end) {
+                return `ข้อมูลถึงเดือน ${formatMonthYearThai(end)}`;
+            }
+            return "ข้อมูลทั้งหมดถึงปัจจุบัน";
+        }
+
+        function printExecutiveReport(mode) {
+            document.body.classList.remove('printing-stats', 'printing-map');
+            if (mode === 'stats') {
+                document.body.classList.add('printing-stats');
+                document.getElementById('statsPrintPeriod').innerText = getStatsPeriodText();
+                setTimeout(() => { window.print(); }, 200);
+            } else if (mode === 'map') {
+                document.body.classList.add('printing-map');
+                let start = document.getElementById('mapStartMonth').value;
+                let end = document.getElementById('mapEndMonth').value;
+                let text = "ข้อมูลทั้งหมดถึงปัจจุบัน";
+                if (start && end) {
+                    text = `ประจำช่วงเดือน ${formatMonthYearThai(start)} ถึง ${formatMonthYearThai(end)}`;
+                } else if (start) {
+                    text = `ตั้งแต่เดือน ${formatMonthYearThai(start)} เป็นต้นไป`;
+                } else if (end) {
+                    text = `ข้อมูลถึงเดือน ${formatMonthYearThai(end)}`;
+                }
+                document.getElementById('mapPrintPeriod').innerText = text;
+                setTimeout(() => { window.print(); }, 200);
+            }
+        }
+
+        function exportStatsToWord() {
+            let records = currentFilteredStats || [];
+            if (records.length === 0) {
+                showCustomAlert('แจ้งเตือน', 'ไม่มีข้อมูลสำหรับดาวน์โหลดรายงาน');
+                return;
+            }
+
+            let fire = records.filter(item => item.duty === 'ไฟป่า').length;
+            let patrol = records.filter(item => item.duty === 'ลาดตระเวน').length;
+            let otherService = records.filter(item => item.duty !== 'ไฟป่า' && item.duty !== 'ลาดตระเวน').length;
+            let total = records.length;
+            let totalTrips = records.reduce((sum, item) => sum + (Number(item.trips) || 1), 0);
+            let periodText = getStatsPeriodText();
+
+            let rowsHtml = records.map(item => `
+                <tr>
+                    <td style="border: 1px solid #000; padding: 5px 6px; text-align: center; vertical-align: top;">${item.date}</td>
+                    <td style="border: 1px solid #000; padding: 5px 6px; vertical-align: top;">${item.duty}</td>
+                    <td style="border: 1px solid #000; padding: 5px 6px; text-align: center; vertical-align: top;">${item.trips || 1}</td>
+                    <td style="border: 1px solid #000; padding: 5px 6px; text-align: center; vertical-align: top;">${item.startTime} - ${item.endTime}</td>
+                    <td style="border: 1px solid #000; padding: 5px 6px; vertical-align: top;">${item.location}</td>
+                    <td style="border: 1px solid #000; padding: 5px 6px; vertical-align: top;">${item.summary || '-'}</td>
+                </tr>
+            `).join('');
+
+            let htmlContent = `
+                <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+                <head>
+                    <meta charset='utf-8'>
+                    <title>รายงานสรุปผลการปฏิบัติงานเฝ้าระวังและดับไฟป่า</title>
+                    <style>
+                        @page {
+                            size: A4 portrait;
+                            margin: 1.5cm 1.5cm 1.5cm 1.5cm;
+                        }
+                        body, div, p, span, h1, h2, h3, h4, h5, table, th, td {
+                            font-family: 'TH SarabunPSK', 'TH Sarabun New', sans-serif !important;
+                            font-size: 16pt;
+                            color: #000000;
+                        }
+                        .header-box {
+                            text-align: center;
+                            border-bottom: 1.5pt solid #000000;
+                            padding-bottom: 8px;
+                            margin-bottom: 14px;
+                        }
+                        .header-title {
+                            font-size: 20pt;
+                            font-weight: bold;
+                            margin: 0;
+                        }
+                        .header-subtitle {
+                            font-size: 18pt;
+                            font-weight: bold;
+                            margin: 2px 0;
+                        }
+                        .header-period {
+                            font-size: 16pt;
+                            font-weight: bold;
+                            margin: 2px 0 0 0;
+                        }
+                        .summary-box {
+                            margin-bottom: 14px;
+                            line-height: 1.35;
+                        }
+                        table {
+                            width: 100%;
+                            border-collapse: collapse;
+                        }
+                        th {
+                            border: 1px solid #000000;
+                            background-color: #f2f2f2;
+                            font-weight: bold;
+                            text-align: center;
+                            padding: 6px;
+                            font-size: 16pt;
+                        }
+                        td {
+                            font-size: 15.5pt;
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="header-box">
+                        <p class="header-title">รายงานสรุปผลการปฏิบัติงานเฝ้าระวังและดับไฟป่า</p>
+                        <p class="header-subtitle">องค์การบริหารส่วนตำบลแม่ลอย อำเภอเทิง จังหวัดเชียงราย</p>
+                        <p class="header-period">${periodText}</p>
+                    </div>
+                    <div class="summary-box">
+                        <div>ภารกิจทั้งหมด จำนวน <b>${total}</b> ครั้ง (รวม <b>${totalTrips}</b> เที่ยว) แยกเป็น</div>
+                        <div>1. การระงับเหตุไฟป่า จำนวน <b>${fire}</b> ครั้ง</div>
+                        <div>2. การลาดตระเวน จำนวน <b>${patrol}</b> ครั้ง</div>
+                        <div>3. ส่งน้ำอุปโภค บริโภค / ล้างพื้นที่ / อื่นๆ จำนวน <b>${otherService}</b> ครั้ง</div>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width: 15%;">วันที่</th>
+                                <th style="width: 18%;">ปฏิบัติหน้าที่</th>
+                                <th style="width: 9%;">จำนวนเที่ยว</th>
+                                <th style="width: 16%;">เวลา</th>
+                                <th style="width: 21%;">จุดเกิดเหตุ / พื้นที่ให้บริการ</th>
+                                <th style="width: 21%;">ผลการปฏิบัติงาน</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${rowsHtml}
+                        </tbody>
+                    </table>
+                </body>
+                </html>
+            `;
+
+            let blob = new Blob(['\ufeff', htmlContent], {
+                type: 'application/msword;charset=utf-8'
+            });
+
+            let url = URL.createObjectURL(blob);
+            let link = document.createElement('a');
+            link.href = url;
+            link.download = `รายงานสถิติเฝ้าระวังไฟป่า_อบต.แม่ลอย.doc`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+
+        function toggleMapFullscreen() {
+            let mapEl = document.getElementById('map');
+            let btn = document.getElementById('btnFullscreenMap');
+            isMapFullscreen = !isMapFullscreen;
+
+            if (isMapFullscreen) {
+                mapEl.classList.add('fullscreen-map');
+                btn.innerHTML = `<i class="fa-solid fa-compress me-1"></i> ออกจากเต็มจอ`;
+                btn.style.position = 'fixed';
+                btn.style.zIndex = '100000';
+            } else {
+                mapEl.classList.remove('fullscreen-map');
+                btn.innerHTML = `<i class="fa-solid fa-expand me-1"></i> เต็มจอ`;
+                btn.style.position = 'absolute';
+                btn.style.zIndex = '1000';
+            }
+            setTimeout(() => { mapInstance.invalidateSize(); }, 300);
+        }
+
+        function openGallery(imagesJsonStr) {
+            let imgList = [];
+            try {
+                imgList = typeof imagesJsonStr === 'string' ? JSON.parse(imagesJsonStr) : imagesJsonStr;
+            } catch(e) {
+                imgList = [imagesJsonStr];
+            }
+            if (!imgList || imgList.length === 0) return;
+
+            let container = document.getElementById('galleryContainer');
+            container.innerHTML = '';
+            imgList.forEach(url => {
+                let img = document.createElement('img');
+                img.src = url;
+                img.className = 'gallery-img-item';
+                container.appendChild(img);
+            });
+
+            document.getElementById('galleryModal').style.display = 'block';
+        }
+
+        function closeGallery(event) {
+            if (event.target.id === 'galleryModal') {
+                document.getElementById('galleryModal').style.display = 'none';
+            }
+        }
+
+        function closeGalleryDirect() {
+            document.getElementById('galleryModal').style.display = 'none';
+        }
+
+        function toggleDutyFields() {
+            let duty = document.getElementById('dutySelect').value;
+            let fireContainer = document.getElementById('fireResultContainer');
+            let patrolContainer = document.getElementById('patrolResultContainer');
+            let otherContainer = document.getElementById('otherDutyContainer');
+            let serviceContainer = document.getElementById('serviceResultContainer');
+
+            fireContainer.style.display = 'none';
+            patrolContainer.style.display = 'none';
+            otherContainer.style.display = 'none';
+            serviceContainer.style.display = 'none';
+
+            document.getElementById('fireResultSelect').required = false;
+            document.getElementById('patrolTypeSelect').required = false;
+            document.getElementById('otherDutyDetailInput').required = false;
+            document.getElementById('serviceResultInput').required = false;
+
+            if (duty === 'ไฟป่า') {
+                fireContainer.style.display = 'block';
+                document.getElementById('fireResultSelect').required = true;
+            } else if (duty === 'ลาดตระเวน') {
+                patrolContainer.style.display = 'block';
+                document.getElementById('patrolTypeSelect').required = true;
+            } else if (duty === 'ส่งน้ำอุปโภค บริโภค' || duty === 'ล้างพื้นที่สาธารณะ') {
+                serviceContainer.style.display = 'block';
+                document.getElementById('serviceResultInput').required = true;
+            } else if (duty === 'อื่นๆ') {
+                otherContainer.style.display = 'block';
+                serviceContainer.style.display = 'block';
+                document.getElementById('otherDutyDetailInput').required = true;
+                document.getElementById('serviceResultInput').required = true;
+            }
+        }
+
+        function previewImages() {
+            const previewContainer = document.getElementById('imagePreviewContainer');
+            previewContainer.innerHTML = '';
+            selectedImages = [];
+            const files = document.getElementById('imageInput').files;
+
+            let totalImgs = existingImages.length + files.length;
+            if (totalImgs > 5) {
+                showCustomAlert('แจ้งเตือน', 'อัปโหลดรูปภาพรวมกันได้สูงสุดไม่เกิน 5 ภาพเท่านั้น');
+                document.getElementById('imageInput').value = '';
+                return;
+            }
+
+            existingImages.forEach((url, idx) => {
+                let div = document.createElement('div');
+                div.className = 'position-relative d-inline-block';
+                div.innerHTML = `<img src="${url}" class="preview-img"><button type="button" class="btn btn-danger btn-sm position-absolute top-0 end-0 p-0 px-1" onclick="removeExistingImage(${idx})">&times;</button>`;
+                previewContainer.appendChild(div);
+                selectedImages.push({ url: url });
+            });
+
+            for (let i = 0; i < files.length; i++) {
+                let file = files[i];
+                let reader = new FileReader();
+                reader.onload = function(e) {
+                    selectedImages.push({ base64: e.target.result, name: file.name });
+                    let img = document.createElement('img');
+                    img.src = e.target.result;
+                    img.className = 'preview-img';
+                    previewContainer.appendChild(img);
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function removeExistingImage(index) {
+            existingImages.splice(index, 1);
+            previewImages();
+        }
+
+        function clearPreviews() {
+            document.getElementById('imagePreviewContainer').innerHTML = '';
+            selectedImages = [];
+            existingImages = [];
+            document.getElementById('editRowIndex').value = '';
+            document.getElementById('formTitle').innerHTML = `<i class="fa-solid fa-file-circle-plus me-2 text-warning fs-3"></i><span>แบบฟอร์มบันทึกข้อมูลการปฏิบัติงาน</span>`;
+        }
+
+        function getCurrentLocation() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(function(position) {
+                    let lat = position.coords.latitude.toFixed(6);
+                    let lng = position.coords.longitude.toFixed(6);
+                    document.getElementById('coordinatesInput').value = lat + ", " + lng;
+                }, function(error) {
+                    showCustomAlert('แจ้งเตือน', 'ไม่สามารถดึงพิกัดได้: ' + error.message);
+                });
+            } else {
+                showCustomAlert('แจ้งเตือน', 'Browser ของคุณไม่รองรับ Geolocation');
+            }
+        }
+
+        function showCustomAlert(title, text, isConfirm = false, rowIndex = null) {
+            document.getElementById('alertTitle').innerText = title;
+            document.getElementById('customAlertText').innerText = text;
+            let buttonsDiv = document.getElementById('alertButtons');
+            
+            if (isConfirm) {
+                pendingDeleteRow = rowIndex;
+                document.getElementById('alertIcon').className = "fa-solid fa-triangle-exclamation text-warning fa-3x mb-3";
+                buttonsDiv.innerHTML = `
+                    <div class="row g-2">
+                        <div class="col-6"><button class="btn btn-secondary w-100" onclick="closeCustomAlert()">ยกเลิก</button></div>
+                        <div class="col-6"><button class="btn btn-danger w-100" onclick="confirmDelete()">ยืนยันลบ</button></div>
+                    </div>
+                `;
+            } else {
+                document.getElementById('alertIcon').className = "fa-solid fa-circle-check text-success fa-3x mb-3";
+                buttonsDiv.innerHTML = `<button class="btn btn-save w-100" onclick="closeCustomAlert()">ตกลง</button>`;
+            }
+            document.getElementById('customAlertModal').style.display = 'flex';
+        }
+
+        function closeCustomAlert() {
+            document.getElementById('customAlertModal').style.display = 'none';
+            pendingDeleteRow = null;
+        }
+
+        async function confirmDelete() {
+            if (pendingDeleteRow !== null) {
+                let row = pendingDeleteRow;
+                closeCustomAlert();
+                document.getElementById('loadingOverlay').style.display = 'flex';
+                try {
+                    const res = await callBackend('deleteData', { rowIndex: row });
+                    document.getElementById('loadingOverlay').style.display = 'none';
+                    showCustomAlert('สำเร็จ', res.message);
+                    loadStats();
+                } catch (err) {
+                    document.getElementById('loadingOverlay').style.display = 'none';
+                    showCustomAlert('แจ้งเตือน', 'เกิดข้อผิดพลาด: ' + err.message);
+                }
+            }
+        }
+
+        async function handleFormSubmit(event) {
+            event.preventDefault();
+            
+            let rawDate = document.getElementById('dateInput').value;
+            if (!rawDate) {
+                showCustomAlert('แจ้งเตือน', 'กรุณาเลือกวันที่ปฏิบัติงาน');
+                return;
+            }
+
+            let duty = document.getElementById('dutySelect').value;
+            let editRow = document.getElementById('editRowIndex').value;
+
+            let formData = {
+                date: rawDate,
+                duty: duty,
+                otherDutyDetail: duty === 'อื่นๆ' ? document.getElementById('otherDutyDetailInput').value : '',
+                trips: document.getElementById('tripsInput').value || 1,
+                startTime: document.getElementById('startTime').value.replace(" น.", "") + " น.",
+                endTime: document.getElementById('endTime').value.replace(" น.", "") + " น.",
+                location: document.getElementById('locationInput').value,
+                fireResult: duty === 'ไฟป่า' ? document.getElementById('fireResultSelect').value : '',
+                patrolType: duty === 'ลาดตระเวน' ? document.getElementById('patrolTypeSelect').value : '',
+                patrolDetail: duty === 'ลาดตระเวน' ? document.getElementById('patrolDetailInput').value : '',
+                serviceResult: (duty !== 'ไฟป่า' && duty !== 'ลาดตระเวน') ? document.getElementById('serviceResultInput').value : '',
+                coordinates: document.getElementById('coordinatesInput').value,
+                images: selectedImages
+            };
+
+            document.getElementById('loadingOverlay').style.display = 'flex';
+
+            try {
+                if (editRow) {
+                    const res = await callBackend('updateData', { rowIndex: editRow, data: formData });
+                    document.getElementById('loadingOverlay').style.display = 'none';
+                    showCustomAlert('สำเร็จ', res.message);
+                    document.getElementById('fireForm').reset();
+                    document.getElementById('tripsInput').value = 1;
+                    clearPreviews();
+                    switchTab('stats');
+                } else {
+                    const res = await callBackend('saveData', { data: formData });
+                    document.getElementById('loadingOverlay').style.display = 'none';
+                    showCustomAlert('สำเร็จ', res.message);
+                    document.getElementById('fireForm').reset();
+                    document.getElementById('tripsInput').value = 1;
+                    clearPreviews();
+                    toggleDutyFields();
+                }
+            } catch (err) {
+                document.getElementById('loadingOverlay').style.display = 'none';
+                showCustomAlert('แจ้งเตือน', 'เกิดข้อผิดพลาด: ' + err.message);
+            }
+        }
+
+        function editRecord(rowIndex) {
+            let record = allRecords.find(r => r.rowIndex === rowIndex);
+            if (!record) return;
+
+            switchTab('form');
+            document.getElementById('formTitle').innerHTML = `<i class="fa-solid fa-pen-to-square me-2 text-warning fs-3"></i><span>แก้ไขข้อมูลการปฏิบัติงาน (แถวที่ ${rowIndex})</span>`;
+            document.getElementById('editRowIndex').value = rowIndex;
+
+            document.getElementById('dateInput').value = record.rawDate || "";
+            document.getElementById('tripsInput').value = record.trips || 1;
+
+            if (record.duty.startsWith('อื่นๆ (')) {
+                document.getElementById('dutySelect').value = 'อื่นๆ';
+                let detail = record.duty.replace('อื่นๆ (', '').replace(/\)$/, '');
+                document.getElementById('otherDutyDetailInput').value = detail;
+            } else {
+                document.getElementById('dutySelect').value = record.duty;
+            }
+            toggleDutyFields();
+
+            document.getElementById('startTime').value = record.startTime.replace(" น.", "");
+            document.getElementById('endTime').value = record.endTime.replace(" น.", "");
+            document.getElementById('locationInput').value = record.location;
+            document.getElementById('coordinatesInput').value = record.coordinates;
+
+            if (record.duty === 'ไฟป่า') {
+                document.getElementById('fireResultSelect').value = record.fireResult;
+            } else if (record.duty === 'ลาดตระเวน') {
+                if (record.summary.startsWith('ตั้งด่านหมู่ที่')) {
+                    document.getElementById('patrolTypeSelect').value = 'ตั้งด่านหมู่ที่';
+                    document.getElementById('patrolDetailInput').value = record.summary.replace('ตั้งด่านหมู่ที่ ', '');
+                } else if (record.summary.startsWith('สำรวจพื้นที่')) {
+                    document.getElementById('patrolTypeSelect').value = 'สำรวจพื้นที่';
+                    let val = record.summary.replace('สำรวจพื้นที่ ', '').replace(' เมตร', '');
+                    document.getElementById('patrolDetailInput').value = val;
+                }
+            } else {
+                document.getElementById('serviceResultInput').value = record.summary || '';
+            }
+
+            existingImages = record.rawImages || record.images || [];
+            previewImages();
+        }
+
+        function deleteRecord(rowIndex) {
+            showCustomAlert('ยืนยันการลบ', 'คุณต้องการลบข้อมูลรายการนี้ใช่หรือไม่?', true, rowIndex);
+        }
+
+        function getSortTime(item) {
+            let tStr = "00:00";
+            if (item.startTime) {
+                let cleanTime = item.startTime.replace(" น.", "").replace(".", ":").trim();
+                if (cleanTime.includes(":")) {
+                    let parts = cleanTime.split(":");
+                    tStr = parts[0].padStart(2, '0') + ":" + parts[1].padStart(2, '0');
+                }
+            }
+            if (item.rawDate) {
+                let d = new Date(item.rawDate);
+                if (!isNaN(d.getTime())) {
+                    let y = d.getFullYear();
+                    let m = String(d.getMonth() + 1).padStart(2, '0');
+                    let day = String(d.getDate()).padStart(2, '0');
+                    return new Date(`${y}-${m}-${day}T${tStr}:00`).getTime();
+                }
+            }
+            return item.rowIndex;
+        }
+
+        function getItemYearMonth(item) {
+            if (item.rawDate) {
+                let d = new Date(item.rawDate);
+                if (!isNaN(d.getTime())) {
+                    let y = d.getFullYear();
+                    let m = String(d.getMonth() + 1).padStart(2, '0');
+                    return `${y}-${m}`;
+                }
+            }
+            return "";
+        }
+
+        function renderStatsTable(records) {
+            currentFilteredStats = records;
+
+            let fire = records.filter(item => item.duty === 'ไฟป่า').length;
+            let patrol = records.filter(item => item.duty === 'ลาดตระเวน').length;
+            let otherService = records.filter(item => item.duty !== 'ไฟป่า' && item.duty !== 'ลาดตระเวน').length;
+            let total = records.length;
+            let totalTrips = records.reduce((sum, item) => sum + (Number(item.trips) || 1), 0);
+
+            document.getElementById('totalCount').innerText = total;
+            document.getElementById('totalTripsCount').innerText = totalTrips;
+            document.getElementById('fireCount').innerText = fire;
+            document.getElementById('patrolAndServiceCount').innerText = patrol + otherService;
+
+            document.getElementById('pTotal').innerText = total;
+            document.getElementById('pTotalTrips').innerText = totalTrips;
+            document.getElementById('pFire').innerText = fire;
+            document.getElementById('pPatrol').innerText = patrol;
+            document.getElementById('pOther').innerText = otherService;
+
+            let tbody = document.getElementById('statsTableBody');
+            tbody.innerHTML = '';
+
+            if (records.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="9" class="text-center text-muted py-3">ไม่พบข้อมูลในช่วงเวลาที่เลือก</td></tr>`;
+                return;
+            }
+
+            records.forEach(item => {
+                let jsonImages = JSON.stringify(item.images);
+                let imgHtml = '-';
+                if (item.images && item.images.length > 0) {
+                    imgHtml = `<button class="btn btn-outline-danger btn-sm" onclick='openGallery(${jsonImages})'><i class="fa-solid fa-images me-1"></i> ดูรูป (${item.images.length})</button>`;
+                }
+                
+                let mapPinHtml = item.coordinates ? `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.coordinates)}" target="_blank" class="btn btn-outline-primary btn-sm text-decoration-none" title="คลิกเพื่อนำทาง"><i class="fa-solid fa-location-dot text-danger"></i><span class="mobile-btn-label">นำทาง</span></a>` : '-';
+
+                let tr = `<tr>
+                    <td data-label="วันที่">${item.date}</td>
+                    <td data-label="ปฏิบัติหน้าที่"><span class="badge-duty fw-bold text-danger">${item.duty}</span></td>
+                    <td data-label="จำนวนเที่ยว" class="text-md-center fw-bold">${item.trips || 1} เที่ยว</td>
+                    <td data-label="เวลา">${item.startTime} - ${item.endTime}</td>
+                    <td data-label="จุดเกิดเหตุ / พื้นที่">${item.location}</td>
+                    <td data-label="ผลการปฏิบัติงาน">${item.summary || '-'}</td>
+                    <td data-label="พิกัด" class="text-md-center col-coords">${mapPinHtml}</td>
+                    <td data-label="รูปภาพ" class="col-images">${imgHtml}</td>
+                    <td class="col-actions no-print">
+                        <button class="btn btn-warning btn-sm mb-md-1" onclick="editRecord(${item.rowIndex})" title="แก้ไข"><i class="fa-solid fa-pen"></i><span class="mobile-btn-label">แก้ไข</span></button>
+                        <button class="btn btn-danger btn-sm mb-md-1" onclick="deleteRecord(${item.rowIndex})" title="ลบ"><i class="fa-solid fa-trash"></i><span class="mobile-btn-label">ลบ</span></button>
+                    </td>
+                </tr>`;
+                tbody.innerHTML += tr;
+            });
+        }
+
+        function applyStatsFilter() {
+            let start = document.getElementById('statsStartMonth').value;
+            let end = document.getElementById('statsEndMonth').value;
+            
+            let filtered = allRecords.filter(item => {
+                let ym = getItemYearMonth(item);
+                if (!ym) return true;
+                if (start && ym < start) return false;
+                if (end && ym > end) return false;
+                return true;
+            });
+            renderStatsTable(filtered);
+        }
+
+        function resetStatsFilter() {
+            document.getElementById('statsStartMonth').value = '';
+            document.getElementById('statsEndMonth').value = '';
+            renderStatsTable(allRecords);
+        }
+
+        async function loadStats() {
+            document.getElementById('loadingOverlay').style.display = 'flex';
+            try {
+                const data = await callBackend('getData');
+                document.getElementById('loadingOverlay').style.display = 'none';
+                data.sort((a, b) => getSortTime(b) - getSortTime(a));
+                allRecords = data;
+                applyStatsFilter();
+            } catch (err) {
+                document.getElementById('loadingOverlay').style.display = 'none';
+                showCustomAlert('แจ้งเตือน', 'ไม่สามารถโหลดข้อมูลสถิติได้: ' + err.message);
+            }
+        }
+
+        function getMarkerColorByDuty(duty) {
+            if (duty === 'ไฟป่า') return '#e53935';
+            if (duty === 'ลาดตระเวน') return '#1e88e5';
+            if (duty === 'ส่งน้ำอุปโภค บริโภค') return '#00acc1';
+            if (duty === 'ล้างพื้นที่สาธารณะ') return '#43a047';
+            return '#8e24aa';
+        }
+
+        function renderMapMarkers(records) {
+            markersLayer.clearLayers();
+            records.forEach((item) => {
+                if (item.coordinates && item.coordinates.includes(',')) {
+                    let parts = item.coordinates.split(',');
+                    let lat = parseFloat(parts[0].trim());
+                    let lng = parseFloat(parts[1].trim());
+                    
+                    if (!isNaN(lat) && !isNaN(lng)) {
+                        let markerColor = getMarkerColorByDuty(item.duty);
+
+                        let circle = L.circleMarker([lat, lng], {
+                            radius: 11,
+                            fillColor: markerColor,
+                            color: '#000000',
+                            weight: 2,
+                            opacity: 1,
+                            fillOpacity: 0.95
+                        });
+
+                        let jsonImages = JSON.stringify(item.images);
+                        let imgsHtml = '';
+                        if (item.images && item.images.length > 0) {
+                            let imgItems = item.images.map(imgUrl => `<img src="${imgUrl}" class="popup-img-item" onclick='openGallery(${jsonImages})' title="คลิกเพื่อดูรูปทั้งหมด">`).join('');
+                            imgsHtml = `<div class="popup-img-container mb-2">${imgItems}</div>`;
+                        }
+
+                        let popupContent = `
+                            <div style="min-width: 220px; font-size: 13px;">
+                                <b class="text-danger fs-6">${item.duty} (${item.trips || 1} เที่ยว)</b>
+                                <hr class="my-1">
+                                <b>วันที่:</b> ${item.date}<br>
+                                <b>เวลา:</b> ${item.startTime} - ${item.endTime}<br>
+                                <b>จุดเกิดเหตุ/พื้นที่ให้บริการ:</b> ${item.location}<br>
+                                <b>ผลปฏิบัติงาน:</b> ${item.summary}<br>
+                                <div class="mt-2">${imgsHtml}</div>
+                                <div class="mt-2">
+                                    <a href="https://www.google.com/maps/search/?api=1&query=${lat},${lng}" target="_blank" class="btn btn-success btn-sm w-100 fw-bold" style="background-color: #0F9D58; border: none;">
+                                        <i class="fa-solid fa-location-dot me-1"></i> เปิดนำทางด้วย Google Maps
+                                    </a>
+                                </div>
+                            </div>
+                        `;
+
+                        circle.bindPopup(popupContent, { maxWidth: 260 });
+                        markersLayer.addLayer(circle);
+                    }
+                }
+            });
+        }
+
+        function applyMapFilter() {
+            let start = document.getElementById('mapStartMonth').value;
+            let end = document.getElementById('mapEndMonth').value;
+
+            let filtered = allRecords.filter(item => {
+                let ym = getItemYearMonth(item);
+                if (!ym) return true;
+                if (start && ym < start) return false;
+                if (end && ym > end) return false;
+                return true;
+            });
+            renderMapMarkers(filtered);
+        }
+
+        function resetMapFilter() {
+            document.getElementById('mapStartMonth').value = '';
+            document.getElementById('mapEndMonth').value = '';
+            renderMapMarkers(allRecords);
+        }
+
+        function initMap() {
+            setTimeout(async function() {
+                if (!mapInstance) {
+                    mapInstance = L.map('map').setView([19.5750, 100.0750], 12);
+                    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                        attribution: '&copy; OpenStreetMap contributors'
+                    }).addTo(mapInstance);
+                    markersLayer = L.featureGroup().addTo(mapInstance);
+                } else {
+                    mapInstance.invalidateSize();
+                }
+
+                if (allRecords.length > 0) {
+                    applyMapFilter();
+                } else {
+                    document.getElementById('loadingOverlay').style.display = 'flex';
+                    try {
+                        const data = await callBackend('getData');
+                        document.getElementById('loadingOverlay').style.display = 'none';
+                        data.sort((a, b) => getSortTime(b) - getSortTime(a));
+                        allRecords = data;
+                        applyMapFilter();
+                    } catch (err) {
+                        document.getElementById('loadingOverlay').style.display = 'none';
+                        showCustomAlert('แจ้งเตือน', 'ไม่สามารถโหลดข้อมูลแผนที่ได้: ' + err.message);
+                    }
+                }
+            }, 300);
+        }
+    </script>
 </body>
 </html>
