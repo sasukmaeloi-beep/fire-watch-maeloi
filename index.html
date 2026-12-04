@@ -872,12 +872,33 @@
                 
                 if (includePhotos) {
                     document.body.classList.add('printing-with-photos');
-                    document.getElementById('printPhotoAppendix').innerHTML = buildPrintPhotoAppendixHtml(currentFilteredStats || []);
+                    const appendixEl = document.getElementById('printPhotoAppendix');
+                    appendixEl.innerHTML = buildPrintPhotoAppendixHtml(currentFilteredStats || []);
+                    
+                    // แสดงหน้าจอโหลดระหว่างรอรูปภาพจาก Google Drive โหลดให้ครบทุกใบ
+                    document.getElementById('loadingOverlay').style.display = 'flex';
+                    const images = Array.from(appendixEl.querySelectorAll('img'));
+                    
+                    const imagePromises = images.map(img => {
+                        if (img.complete) return Promise.resolve();
+                        return new Promise(resolve => {
+                            img.onload = resolve;
+                            img.onerror = resolve; // กันค้างกรณีรูปใดรูปหนึ่งมีปัญหา
+                        });
+                    });
+
+                    // รอให้รูปภาพทั้งหมดโหลดเสร็จ (หรือสูงสุดไม่เกิน 10 วินาที) แล้วค่อยเปิดหน้าต่างพิมพ์
+                    Promise.race([
+                        Promise.all(imagePromises),
+                        new Promise(resolve => setTimeout(resolve, 10000))
+                    ]).then(() => {
+                        document.getElementById('loadingOverlay').style.display = 'none';
+                        setTimeout(() => { window.print(); }, 300);
+                    });
                 } else {
                     document.getElementById('printPhotoAppendix').innerHTML = '';
+                    setTimeout(() => { window.print(); }, 200);
                 }
-
-                setTimeout(() => { window.print(); }, 400);
             } else if (mode === 'map') {
                 document.body.classList.add('printing-map');
                 let start = document.getElementById('mapStartMonth').value;
